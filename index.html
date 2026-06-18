@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>FORGE — Disiplin Harian</title>
+<meta name="theme-color" content="#070A12">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FORGE">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="min-h-screen">
+
+<div class="app-shell mx-auto px-4 sm:px-6 pb-32 pt-6">
+
+  <!-- ============ HEADER ============ -->
+  <header class="mb-6 fade-up">
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <div class="w-7 h-7 rounded-lg grid place-items-center floaty" style="background:linear-gradient(135deg,var(--gold),#F4C657)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0B0F1A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/></svg>
+          </div>
+          <p class="mono text-[11px] tracking-[.25em] accent-gold uppercase">Forge · Riyadhah</p>
+        </div>
+        <h1 class="display title-fluid leading-[.9]">Disiplin<br><span class="gold-gradient">Harian</span></h1>
+      </div>
+
+      <div class="flex flex-col items-end gap-3">
+        <!-- theme switch -->
+        <div class="switch" id="themeToggle" title="Ganti tema" role="button" aria-label="Ganti tema gelap/terang">
+          <div class="knob">
+            <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M5 5l1.5 1.5M17.5 17.5 19 19M2 12h2M20 12h2M5 19l1.5-1.5M17.5 6.5 19 5"/></svg>
+          </div>
+        </div>
+        <!-- ring -->
+        <div class="relative" style="width:78px;height:78px;">
+          <svg class="ring -rotate-90" width="78" height="78" viewBox="0 0 78 78">
+            <circle cx="39" cy="39" r="33" fill="none" stroke="var(--line)" stroke-width="6"/>
+            <circle id="ringFill" cx="39" cy="39" r="33" fill="none" stroke="var(--gold)"
+              stroke-width="6" stroke-linecap="round" stroke-dasharray="207.3" stroke-dashoffset="207.3"/>
+          </svg>
+          <div class="absolute inset-0 grid place-items-center">
+            <span id="ringPct" class="display text-2xl leading-none">0%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-4 flex items-center gap-3 text-sm">
+      <span id="dayName" class="mono accent-sky"></span>
+      <span class="hairline border-l h-4"></span>
+      <span id="dateStr" class="text-muted mono text-[13px]"></span>
+    </div>
+  </header>
+
+  <!-- ============ TAB: HARI INI ============ -->
+  <section id="tab-today" class="space-y-4">
+    <div class="card p-4 flex items-center justify-between fade-up" style="animation-delay:.05s">
+      <div>
+        <p class="mono text-[10px] tracking-widest text-faint uppercase">Fokus Hari Ini</p>
+        <p id="focusTitle" class="display text-2xl mt-0.5">—</p>
+      </div>
+      <div class="text-right">
+        <p class="mono text-[10px] tracking-widest text-faint uppercase">Streak</p>
+        <p class="display text-3xl leading-none mt-0.5 flex items-center gap-1 justify-end">
+          <svg id="flameIcon" width="20" height="20" viewBox="0 0 24 24" fill="var(--gold)" stroke="none"><path d="M12 2c1 3 4 4 4 8a4 4 0 0 1-8 0c0-1 .5-2 1-2.5C9 9 8 11 8 13a4 4 0 0 0 8 0c0-4-3-6-4-11Z"/></svg>
+          <span id="streakNum" class="accent-gold">0</span>
+        </p>
+      </div>
+    </div>
+
+    <div id="board" class="space-y-4"></div>
+
+    <button id="resetBtn" class="mt-2 mx-auto block mono text-[11px] text-faint hover:text-[var(--gold)] uppercase tracking-wider transition">Reset centang hari ini</button>
+  </section>
+
+  <!-- ============ TAB: PROGRES (FOTO) ============ -->
+  <section id="tab-photos" class="hidden space-y-5">
+    <div class="flex items-center justify-between">
+      <h2 class="display text-3xl">Galeri Progres</h2>
+      <button class="btn btn-gold" id="addPhotoBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+        Tambah Foto
+      </button>
+    </div>
+
+    <!-- before/after -->
+    <div class="card p-4">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="display text-xl">Sebelum vs Sesudah</h3>
+        <span class="mono text-[11px] text-faint">geser garis emas</span>
+      </div>
+      <div id="baWrap"></div>
+    </div>
+
+    <!-- timeline slider -->
+    <div class="card p-4" id="timelineCard" style="display:none">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="display text-xl">Timeline Transformasi</h3>
+        <span id="timelineDate" class="mono text-[11px] accent-gold"></span>
+      </div>
+      <div class="rounded-xl overflow-hidden mb-3" style="aspect-ratio:3/4;background:var(--surface2)">
+        <img id="timelineImg" style="width:100%;height:100%;object-fit:cover" alt="">
+      </div>
+      <input id="timelineSlider" type="range" min="0" max="0" value="0" class="w-full accent-[var(--gold)]">
+    </div>
+
+    <!-- grid per tanggal -->
+    <div>
+      <h3 class="display text-xl mb-3">Hari ke Hari</h3>
+      <div id="photoGrid" class="photo-grid"></div>
+      <p id="photoEmpty" class="text-muted text-sm text-center py-8">Belum ada foto. Tekan <span class="accent-gold">Tambah Foto</span> untuk mulai mendokumentasikan progresmu.</p>
+    </div>
+  </section>
+
+  <!-- ============ TAB: RIWAYAT ============ -->
+  <section id="tab-history" class="hidden">
+    <div class="grid grid-cols-3 gap-3 mb-6">
+      <div class="card p-4 text-center"><p class="display text-4xl accent-gold leading-none" id="statStreak">0</p><p class="mono text-[10px] text-faint uppercase tracking-wider mt-1">streak</p></div>
+      <div class="card p-4 text-center"><p class="display text-4xl accent-sage leading-none" id="statPerfect">0</p><p class="mono text-[10px] text-faint uppercase tracking-wider mt-1">hari penuh</p></div>
+      <div class="card p-4 text-center"><p class="display text-4xl accent-sky leading-none" id="statAvg">0%</p><p class="mono text-[10px] text-faint uppercase tracking-wider mt-1">rata² 30hr</p></div>
+    </div>
+
+    <div class="card p-4 mb-6">
+      <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
+        <h2 class="display text-2xl">30 Hari Terakhir</h2>
+        <div class="flex items-center gap-1.5 mono text-[10px] text-faint">
+          <span>sepi</span>
+          <span class="hcell" style="width:12px;background:var(--line)"></span>
+          <span class="hcell" style="width:12px;background:rgba(224,165,38,.4)"></span>
+          <span class="hcell" style="width:12px;background:rgba(224,165,38,.7)"></span>
+          <span class="hcell" style="width:12px;background:var(--gold)"></span>
+          <span>penuh</span>
+        </div>
+      </div>
+      <div id="heatmap" class="grid grid-cols-10 gap-1.5"></div>
+    </div>
+
+    <div class="card p-4 mb-6">
+      <h2 class="display text-2xl mb-1">Tren Konsistensi</h2>
+      <p class="text-muted text-[12px] mb-3">persentase harian · 30 hari terakhir</p>
+      <div id="trendChart"></div>
+    </div>
+
+    <div class="card p-4">
+      <h2 class="display text-2xl mb-3">Catatan Harian</h2>
+      <div id="logList" class="space-y-2"></div>
+    </div>
+
+    <!-- BACKUP / RESTORE -->
+    <div class="card p-4 mt-6">
+      <h2 class="display text-2xl mb-1">Cadangkan Data</h2>
+      <p class="text-muted text-[12px] mb-3">Simpan semua progres, streak, berat &amp; foto ke satu file. Penting untuk pemakaian jangka panjang — agar tidak hilang saat ganti HP atau bersihkan browser.</p>
+      <div class="flex flex-wrap gap-2">
+        <button class="btn btn-gold" id="exportBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+          Ekspor (.json)
+        </button>
+        <button class="btn" id="importBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 9l5-5 5 5"/><path d="M12 4v12"/></svg>
+          Impor / Pulihkan
+        </button>
+      </div>
+      <p id="ioStatus" class="mono text-[11px] mt-2"></p>
+    </div>
+
+    <button id="clearAllBtn" class="mt-6 mx-auto block mono text-[11px] text-faint hover:text-red-400 uppercase tracking-wider transition">Hapus semua data</button>
+  </section>
+
+  <!-- ============ TAB: BERAT BADAN ============ -->
+  <section id="tab-weight" class="hidden space-y-5">
+    <h2 class="display text-3xl">Berat &amp; Ukuran</h2>
+
+    <div class="card p-4">
+      <h3 class="display text-xl mb-3">Catat Hari Ini</h3>
+      <div class="flex flex-wrap items-end gap-3">
+        <div class="flex-1 min-w-[110px]">
+          <label class="mono text-[11px] text-faint uppercase tracking-wider">Berat (kg)</label>
+          <input id="wInput" type="number" inputmode="decimal" step="0.1" placeholder="mis. 62.5"
+            class="w-full bg-transparent border hairline rounded-lg px-3 py-2 mt-1 outline-none focus:border-[var(--gold)]" style="color:var(--text)">
+        </div>
+        <div class="flex-1 min-w-[110px]">
+          <label class="mono text-[11px] text-faint uppercase tracking-wider">Tinggi (cm, opsional)</label>
+          <input id="hInput" type="number" inputmode="decimal" step="0.1" placeholder="mis. 170"
+            class="w-full bg-transparent border hairline rounded-lg px-3 py-2 mt-1 outline-none focus:border-[var(--gold)]" style="color:var(--text)">
+        </div>
+        <button class="btn btn-gold" id="wSave">Simpan</button>
+      </div>
+      <p id="bmiOut" class="mono text-[12px] mt-3 text-muted"></p>
+    </div>
+
+    <div class="grid grid-cols-3 gap-3">
+      <div class="card p-4 text-center"><p class="display text-3xl accent-gold leading-none" id="wLatest">—</p><p class="mono text-[10px] text-faint uppercase tracking-wider mt-1">terkini (kg)</p></div>
+      <div class="card p-4 text-center"><p class="display text-3xl accent-sky leading-none" id="wChange">—</p><p class="mono text-[10px] text-faint uppercase tracking-wider mt-1">perubahan</p></div>
+      <div class="card p-4 text-center"><p class="display text-3xl accent-sage leading-none" id="wCount">0</p><p class="mono text-[10px] text-faint uppercase tracking-wider mt-1">catatan</p></div>
+    </div>
+
+    <div class="card p-4">
+      <h3 class="display text-xl mb-3">Grafik Berat</h3>
+      <div id="weightChart"></div>
+    </div>
+
+    <div class="card p-4">
+      <h3 class="display text-xl mb-3">Riwayat Berat</h3>
+      <div id="wLog" class="space-y-1"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ BOTTOM NAV ============ -->
+<nav class="glass fixed bottom-0 inset-x-0 z-40" style="padding-bottom:env(safe-area-inset-bottom)">
+  <div class="app-shell mx-auto px-6 py-2 flex items-center justify-around">
+    <div class="navbtn active" data-tab="today">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>Hari Ini</span>
+    </div>
+    <div class="navbtn" data-tab="photos">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>
+      <span>Progres</span>
+    </div>
+    <div class="navbtn" data-tab="weight">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 0 0-9 9h18a9 9 0 0 0-9-9Z"/><path d="m12 12 3-4"/></svg>
+      <span>Berat</span>
+    </div>
+    <div class="navbtn" data-tab="history">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="8"/><rect x="12" y="6" width="3" height="12"/><rect x="17" y="13" width="3" height="5"/></svg>
+      <span>Riwayat</span>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ VIDEO MODAL ============ -->
+<div id="vmodal" class="modal-bg">
+  <div class="modal-card">
+    <div class="flex items-center justify-between p-3 border-b hairline">
+      <span id="vmodalTitle" class="display text-xl px-1"></span>
+      <button class="vbtn" id="vmodalClose">Tutup ✕</button>
+    </div>
+    <div class="modal-frame" id="vmodalFrame"></div>
+  </div>
+</div>
+
+<!-- ============ PHOTO VIEW MODAL ============ -->
+<div id="pmodal" class="modal-bg">
+  <div class="modal-card" style="max-width:520px">
+    <div class="flex items-center justify-between p-3 border-b hairline">
+      <span id="pmodalDate" class="display text-xl px-1"></span>
+      <button class="vbtn" id="pmodalClose">Tutup ✕</button>
+    </div>
+    <img id="pmodalImg" style="width:100%;display:block;max-height:70vh;object-fit:contain;background:#000">
+    <div class="p-3 flex items-center justify-between gap-2">
+      <input id="pmodalNote" placeholder="Catatan (berat, perasaan, dll)" class="flex-1 bg-transparent border hairline rounded-lg px-3 py-2 text-sm outline-none focus:border-[var(--gold)]" style="color:var(--text)">
+      <button class="btn" id="pmodalSaveNote">Simpan</button>
+      <button class="btn" id="pmodalDelete" style="border-color:#7f1d1d;color:#f87171">Hapus</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ADD PHOTO SHEET ============ -->
+<div id="addsheet" class="modal-bg">
+  <div class="modal-card" style="max-width:440px">
+    <div class="flex items-center justify-between p-4 border-b hairline">
+      <span class="display text-2xl">Tambah Foto Progres</span>
+      <button class="vbtn" id="addClose">Tutup ✕</button>
+    </div>
+    <div class="p-4 space-y-3">
+      <p class="text-muted text-sm">Pilih sumber foto. Semua format gambar didukung.</p>
+      <div class="grid grid-cols-2 gap-3">
+        <button class="btn flex-col py-5" id="srcCamera">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+          <span>Kamera</span>
+        </button>
+        <button class="btn flex-col py-5" id="srcGallery">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>
+          <span>Galeri / Gambar</span>
+        </button>
+        <button class="btn flex-col py-5 col-span-2" id="srcFile">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+          <span>File / Format Lain</span>
+        </button>
+      </div>
+      <p class="text-faint text-[11px] text-center">Foto tersimpan privat di perangkat ini (tidak diunggah ke mana pun).</p>
+    </div>
+  </div>
+</div>
+
+<!-- hidden file inputs -->
+<input type="file" id="inpCamera"  accept="image/*" capture="environment" class="hidden">
+<input type="file" id="inpGallery" accept="image/*" class="hidden">
+<input type="file" id="inpFile"    accept="image/*,.heic,.heif,.webp,.gif,.bmp,.tiff" class="hidden">
+<input type="file" id="inpImport"  accept="application/json,.json" class="hidden">
+
+<script src="js/data.js"></script>
+<script src="js/db.js"></script>
+<script src="js/app.js"></script>
+<script>
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', ()=> navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  }
+</script>
+</body>
+</html>
